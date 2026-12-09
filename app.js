@@ -360,7 +360,16 @@ function showStore(index) {
         ? addressResults.find(candidate => addressMatchesStore(store.a, candidate))
         : null;
       if (!verifiedAddress) {
-        setStatus('좌표를 가맹점 주소와 대조하지 못했습니다. 잘못된 위치는 표시하지 않았습니다.');
+        const reverseAddress = addressStatus === kakao.maps.services.Status.OK
+          ? addressResults
+            .flatMap(candidate => [
+              candidate.road_address && candidate.road_address.address_name,
+              candidate.address && candidate.address.address_name
+            ])
+            .find(Boolean)
+          : '';
+        const addressNotice = reverseAddress ? ` Kakao 역주소: ${reverseAddress}.` : '';
+        setStatus(`좌표를 가맹점 주소와 대조하지 못했습니다.${addressNotice} 잘못된 위치는 표시하지 않았습니다.`);
         $('#detailPhone').textContent = '제공 정보 없음';
         return;
       }
