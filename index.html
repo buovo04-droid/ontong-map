@@ -1,1 +1,95 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="온통대전 카드 사용 가능 가맹점을 검색하고 지도에서 확인합니다."><title>온통대전 가맹점 지도</title><link rel="stylesheet" href="style.css"></head><body><main><header><div><p class="eyebrow">대전 지역화폐 가맹점 찾기</p><h1>온통대전 어디서 쓰지?</h1><p>가맹점명, 주소, 업종으로 검색하고 지도에서 위치를 확인하세요.</p></div><button id="locate" type="button">내 위치</button></header><section class="toolbar"><label class="search"><span>검색</span><input id="q" placeholder="예: 둔산동 카페, 편의점" autocomplete="off"></label><label><span>구 선택</span><select id="district"><option value="">대전 전체</option><option>동구</option><option>중구</option><option>서구</option><option>유성구</option><option>대덕구</option></select></label><button id="go" type="button">검색</button></section><section class="status" id="status" aria-live="polite">데이터를 불러오는 중입니다.</section><section class="layout"><aside><div class="list-head"><strong>검색 결과</strong><span id="count"></span></div><div id="results" class="results"></div></aside><div class="map-wrap"><div id="map"></div><div id="keyNotice" class="notice" hidden><strong>카카오맵 키가 필요합니다</strong><p><code>config.js</code>의 키를 바꾸고, 카카오 개발자 콘솔에 현재 도메인을 등록하세요.</p></div></div></section><footer>데이터 기준일 2026. 11. 6. · 위치는 주소 기반 좌표 변환 결과로 실제 위치와 다를 수 있습니다.</footer></main><script src="config.js"></script><script src="app.js"></script></body></html>
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="온통대전 카드 사용 가능 가맹점을 검색하고 지도에서 확인합니다.">
+    <title>온통대전 가맹점 지도</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <p class="eyebrow">대전 지역화폐 가맹점 찾기</p>
+          <h1>온통대전 어디서 쓰지?</h1>
+          <p>가맹점명, 주소, 업종으로 검색하고 지도에서 위치를 확인하세요.</p>
+        </div>
+        <button id="locate" type="button">내 위치</button>
+      </header>
+
+      <section class="toolbar">
+        <label class="search">
+          <span>검색</span>
+          <input id="q" placeholder="예: 둔산동 카페, 편의점" autocomplete="off">
+        </label>
+        <label>
+          <span>구 선택</span>
+          <select id="district">
+            <option value="">대전 전체</option>
+            <option>동구</option>
+            <option>중구</option>
+            <option>서구</option>
+            <option>유성구</option>
+            <option>대덕구</option>
+          </select>
+        </label>
+        <button id="go" type="button">검색</button>
+      </section>
+
+      <section class="status" id="status" aria-live="polite">데이터를 불러오는 중입니다.</section>
+
+      <section class="layout">
+        <aside aria-label="가맹점 검색 결과">
+          <div class="list-head">
+            <strong>검색 결과</strong>
+            <span id="count"></span>
+          </div>
+          <div id="results" class="results"></div>
+        </aside>
+
+        <div class="map-wrap">
+          <div id="map" role="application" aria-label="가맹점 위치 지도"></div>
+          <section id="storeDetail" class="store-detail" aria-live="polite" aria-label="가맹점 상세정보" hidden>
+            <div class="detail-heading">
+              <h2 id="detailName"></h2>
+              <button id="closeDetail" class="close-detail" type="button" aria-label="상세정보 닫기">닫기</button>
+            </div>
+            <p id="detailAddress" class="detail-address"></p>
+            <dl class="detail-list">
+              <div>
+                <dt>업종</dt>
+                <dd id="detailCategory"></dd>
+              </div>
+              <div>
+                <dt>전화번호</dt>
+                <dd id="detailPhone">제공 정보 없음</dd>
+              </div>
+              <div>
+                <dt>메뉴</dt>
+                <dd id="detailMenu">제공 정보 없음</dd>
+              </div>
+              <div>
+                <dt>영업시간</dt>
+                <dd id="detailHours">제공 정보 없음</dd>
+              </div>
+            </dl>
+            <a id="detailMapLink" class="detail-map-link" target="_blank" rel="noopener noreferrer" hidden>
+              카카오맵에서 상세정보 보기
+            </a>
+          </section>
+          <div id="keyNotice" class="notice" hidden>
+            <strong>카카오맵 키가 필요합니다</strong>
+            <p><code>config.js</code>의 키를 바꾸고, 카카오 개발자 콘솔에 현재 도메인을 등록하세요.</p>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        데이터 기준일 2026. 11. 6. · 위치는 주소 기반 좌표 변환 결과로 실제 출입구와 다를 수 있습니다.
+      </footer>
+    </main>
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
