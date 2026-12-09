@@ -288,9 +288,9 @@ function showVerifiedStoreLocation(store, point, result, requestId) {
     return;
   }
 
+  state.map.relayout();
   state.storeMarker.setPosition(point);
   state.storeMarker.setMap(state.map);
-  state.map.setCenter(point);
   state.map.setLevel(3);
 
   const resolvedAddress = result.road_address?.address_name
@@ -304,6 +304,7 @@ function showVerifiedStoreLocation(store, point, result, requestId) {
     </div>
   `);
   state.infoWindow.open(state.map, state.storeMarker);
+  state.map.setCenter(point);
   setStatus('가맹점 주소와 일치하는 위치를 지도에 표시했습니다.');
   loadPlaceDetails(store, point, requestId);
 }
@@ -315,6 +316,11 @@ function showStore(index) {
   }
 
   const requestId = ++state.selectionRequest;
+  state.locationRequest += 1;
+  if (state.currentMarker) {
+    state.currentMarker.setMap(null);
+  }
+
   $('#storeDetail').hidden = false;
   $('#detailName').textContent = store.n;
   $('#detailAddress').textContent = store.a;
@@ -403,6 +409,7 @@ function locateCurrentPosition() {
     return;
   }
 
+  closeStoreDetails();
   const requestId = ++state.locationRequest;
   state.currentMarker.setMap(null);
   setStatus('현재 위치를 확인하는 중입니다.');
@@ -420,10 +427,11 @@ function locateCurrentPosition() {
     }
 
     const point = new kakao.maps.LatLng(latitude, longitude);
+    state.map.relayout();
     state.currentMarker.setPosition(point);
     state.currentMarker.setMap(state.map);
-    state.map.setCenter(point);
     state.map.setLevel(4);
+    state.map.setCenter(point);
     setStatus('현재 위치를 별도 마커로 표시했습니다.');
   }, error => {
     if (requestId === state.locationRequest) {
