@@ -1,0 +1,1 @@
+window.KAKAO_MAP_KEY = "5df06dadb0902789ce0b725e84b8addd";
