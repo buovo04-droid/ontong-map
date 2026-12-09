@@ -282,6 +282,31 @@ function loadPlaceDetails(store, point, requestId) {
   });
 }
 
+function showVerifiedStoreLocation(store, point, result, requestId) {
+  if (requestId !== state.selectionRequest) {
+    return;
+  }
+
+  state.storeMarker.setPosition(point);
+  state.storeMarker.setMap(state.map);
+  state.map.setCenter(point);
+  state.map.setLevel(3);
+
+  const resolvedAddress = result.road_address?.address_name
+    || result.address?.address_name
+    || store.a;
+  state.infoWindow.setContent(`
+    <div class="map-info">
+      <strong>${escapeHtml(store.n)}</strong>
+      <br><small>${escapeHtml(resolvedAddress)}</small>
+      <br><small>${escapeHtml(store.c)}</small>
+    </div>
+  `);
+  state.infoWindow.open(state.map, state.storeMarker);
+  setStatus('가맹점 주소와 일치하는 위치를 지도에 표시했습니다.');
+  loadPlaceDetails(store, point, requestId);
+}
+
 function showStore(index) {
   const store = state.visibleStores[index];
   if (!store) {
@@ -325,24 +350,23 @@ function showStore(index) {
       return;
     }
 
-    state.storeMarker.setPosition(point);
-    state.storeMarker.setMap(state.map);
-    state.map.setCenter(point);
-    state.map.setLevel(3);
+    setStatus(`“${store.n}” 좌표를 주소와 대조하는 중입니다.`);
+    state.geocoder.coord2Address(point.getLng(), point.getLat(), (addressResults, addressStatus) => {
+      if (requestId !== state.selectionRequest) {
+        return;
+      }
 
-    const resolvedAddress = result.road_address?.address_name
-      || result.address?.address_name
-      || store.a;
-    state.infoWindow.setContent(`
-      <div class="map-info">
-        <strong>${escapeHtml(store.n)}</strong>
-        <br><small>${escapeHtml(resolvedAddress)}</small>
-        <br><small>${escapeHtml(store.c)}</small>
-      </div>
-    `);
-    state.infoWindow.open(state.map, state.storeMarker);
-    setStatus('가맹점 주소와 일치하는 위치를 지도에 표시했습니다.');
-    loadPlaceDetails(store, point, requestId);
+      const verifiedAddress = addressStatus === kakao.maps.services.Status.OK
+        ? addressResults.find(candidate => addressMatchesStore(store.a, candidate))
+        : null;
+      if (!verifiedAddress) {
+        setStatus('좌표를 가맹점 주소와 대조하지 못했습니다. 잘못된 위치는 표시하지 않았습니다.');
+        $('#detailPhone').textContent = '제공 정보 없음';
+        return;
+      }
+
+      showVerifiedStoreLocation(store, point, result, requestId);
+    });
   }, { analyze_type: 'similar' });
 }
 
