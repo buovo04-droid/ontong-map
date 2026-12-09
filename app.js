@@ -23,6 +23,7 @@ const escapeHtml = value => String(value).replace(/[&<>"']/g, character => ({
 
 const normalizeAddress = value => String(value || '')
   .toLowerCase()
+  .replace(/광역시|특별시|특별자치시/g, '')
   .replace(/[\s,，.·()（）\-]/g, '');
 
 function setStatus(message) {
