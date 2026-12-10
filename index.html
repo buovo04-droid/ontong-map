@@ -15,7 +15,6 @@
           <h1>온통대전 어디서 쓰지?</h1>
           <p>가맹점명, 주소, 업종으로 검색하고 지도에서 위치를 확인하세요.</p>
         </div>
-        <button id="locate" type="button">내 위치</button>
       </header>
 
       <section class="toolbar">
@@ -34,6 +33,18 @@
             <option>대덕구</option>
           </select>
         </label>
+        <label>
+          <span>업종</span>
+          <select id="category">
+            <option value="">전체 업종</option>
+            <option>카페·디저트</option>
+            <option>식당</option>
+            <option>마트·편의점</option>
+            <option>병원·약국</option>
+            <option>생활·서비스</option>
+            <option>기타 판매점</option>
+          </select>
+        </label>
         <button id="go" type="button">검색</button>
       </section>
 
@@ -50,6 +61,8 @@
 
         <div class="map-wrap">
           <div id="map" role="application" aria-label="가맹점 위치 지도"></div>
+          <div class="map-legend"><span class="map-legend-marker" aria-hidden="true"></span>좌표 확인된 가맹점</div>
+          <div id="mapStatus" class="map-status" aria-live="polite">검색하거나 필터를 적용하면 해당 결과의 위치를 확인합니다.</div>
           <section id="storeDetail" class="store-detail" aria-live="polite" aria-label="가맹점 상세정보" hidden>
             <div class="detail-heading">
               <h2 id="detailName"></h2>
