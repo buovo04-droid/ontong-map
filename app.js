@@ -194,6 +194,7 @@ function loadMap() {
       zIndex: 7,
       image: currentLocationImage()
     });
+    $('#locate').disabled = false;
     if (state.searchRequested) {
       renderStoreMarkers(state.mapFocusRequest);
     } else {
@@ -750,6 +751,7 @@ function showStore(index) {
 }
 
 $('#go').addEventListener('click', search);
+$('#locate').addEventListener('click', locateCurrentPosition);
 $('#q').addEventListener('keydown', event => {
   if (event.key === 'Enter') {
     search();
