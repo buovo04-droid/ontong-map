@@ -1,5 +1,10 @@
 const $ = selector => document.querySelector(selector);
 
+const DEFAULT_MAP_CENTER = {
+  latitude: 36.3551511347436,
+  longitude: 127.422468533169
+};
+
 const state = {
   stores: [],
   visibleStores: [],
@@ -178,7 +183,7 @@ function loadMap() {
   script.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(key)}&libraries=services&autoload=false`;
   script.onload = () => kakao.maps.load(() => {
     state.map = new kakao.maps.Map($('#map'), {
-      center: new kakao.maps.LatLng(36.3504, 127.3845),
+      center: new kakao.maps.LatLng(DEFAULT_MAP_CENTER.latitude, DEFAULT_MAP_CENTER.longitude),
       level: 7
     });
     state.geocoder = new kakao.maps.services.Geocoder();
