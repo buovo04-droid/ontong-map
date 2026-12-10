@@ -13,14 +13,14 @@
         <div>
           <p class="eyebrow">대전 지역화폐 가맹점 찾기</p>
           <h1>온통대전 어디서 쓰지?</h1>
-          <p>가맹점명, 주소, 업종으로 검색하고 지도에서 위치를 확인하세요.</p>
+          <p>가맹점명·주소를 검색하거나, 내 위치를 입력해 주변 지도를 확인하세요.</p>
         </div>
       </header>
 
       <section class="toolbar">
         <label class="search">
           <span>검색</span>
-          <input id="q" placeholder="예: 둔산동 카페, 편의점" autocomplete="off">
+          <input id="q" placeholder="가맹점 검색 또는 ‘내 위치’" autocomplete="off">
         </label>
         <label>
           <span>구 선택</span>
@@ -61,7 +61,10 @@
 
         <div class="map-wrap">
           <div id="map" role="application" aria-label="가맹점 위치 지도"></div>
-          <div class="map-legend"><span class="map-legend-marker" aria-hidden="true"></span>좌표 확인된 가맹점</div>
+          <div class="map-legend">
+            <span class="map-legend-item"><span class="map-legend-marker" aria-hidden="true"></span>좌표 확인된 가맹점</span>
+            <span id="currentLocationLegend" class="map-legend-item" hidden><span class="location-legend-marker" aria-hidden="true"></span>내 위치</span>
+          </div>
           <div id="mapStatus" class="map-status" aria-live="polite">검색하거나 필터를 적용하면 해당 결과의 위치를 확인합니다.</div>
           <section id="storeDetail" class="store-detail" aria-live="polite" aria-label="가맹점 상세정보" hidden>
             <div class="detail-heading">

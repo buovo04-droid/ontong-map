@@ -234,6 +234,12 @@ aside {
   box-shadow: 0 4px 14px #173d2b1a;
 }
 
+.map-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .map-legend-marker {
   width: 14px;
   height: 14px;
@@ -242,6 +248,15 @@ aside {
   background: #08764a;
   box-shadow: 0 1px 3px #14251e66;
   transform: rotate(-45deg);
+}
+
+.location-legend-marker {
+  width: 14px;
+  height: 14px;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: #2878e8;
+  box-shadow: 0 1px 3px #14251e66;
 }
 
 .store-detail {

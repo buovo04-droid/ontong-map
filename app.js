@@ -13,8 +13,10 @@ const state = {
   lastGeocodingStartedAt: 0,
   storeLocationStatuses: new Map(),
   storeMarkerImage: null,
+  currentLocationMarker: null,
   infoWindow: null,
   selectionRequest: 0,
+  locationRequest: 0,
   markerRequest: 0,
   mapFocusRequest: 0,
   searchRequested: false,
@@ -118,6 +120,16 @@ function showSearchPrompt() {
   setMapStatus('검색하거나 필터를 적용하면 해당 결과의 위치를 확인합니다.');
 }
 
+function currentLocationImage() {
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="#2878e8" stroke="#fff" stroke-width="4"/><circle cx="16" cy="16" r="3" fill="#fff"/></svg>';
+  const source = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  return new kakao.maps.MarkerImage(
+    source,
+    new kakao.maps.Size(32, 32),
+    { offset: new kakao.maps.Point(16, 16) }
+  );
+}
+
 async function boot() {
   try {
     const response = await fetch('stores.json');
@@ -177,6 +189,11 @@ function loadMap() {
       zIndex: 6,
       disableAutoPan: true
     });
+    state.currentLocationMarker = new kakao.maps.Marker({
+      title: '내 위치',
+      zIndex: 7,
+      image: currentLocationImage()
+    });
     if (state.searchRequested) {
       renderStoreMarkers(state.mapFocusRequest);
     } else {
@@ -201,6 +218,13 @@ function closeStoreDetails() {
 }
 
 function search() {
+  const query = $('#q').value.trim().toLowerCase().replace(/\s+/g, '');
+  if (query === '내위치' || query === '현재위치') {
+    locateCurrentPosition();
+    return;
+  }
+
+  state.locationRequest += 1;
   state.searchRequested = true;
   closeStoreDetails();
   const focusRequest = ++state.mapFocusRequest;
@@ -491,6 +515,81 @@ function renderStoreMarkers(focusRequest = state.mapFocusRequest) {
   };
 
   processNext(0);
+}
+
+function locationErrorMessage(error) {
+  if (error.code === 1) {
+    return '위치 권한이 거부되었습니다. 브라우저 설정에서 위치 권한을 허용해 주세요.';
+  }
+  if (error.code === 2) {
+    return '현재 위치를 가져오지 못했습니다. 기기의 위치 서비스 설정을 확인해 주세요.';
+  }
+  if (error.code === 3) {
+    return '현재 위치 확인 시간이 초과되었습니다. 다시 시도해 주세요.';
+  }
+  return '현재 위치를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.';
+}
+
+function locateCurrentPosition() {
+  if (!navigator.geolocation) {
+    setStatus('이 브라우저에서는 현재 위치 기능을 사용할 수 없습니다.');
+    return;
+  }
+  if (!state.map || !state.currentLocationMarker) {
+    setStatus('카카오 지도가 아직 준비되지 않았습니다. 잠시 후 다시 시도해 주세요.');
+    return;
+  }
+
+  closeStoreDetails();
+  const requestId = ++state.locationRequest;
+  state.markerRequest += 1;
+  state.searchRequested = false;
+  state.visibleStores = [];
+  state.storeMarkers.forEach(marker => marker.setMap(null));
+  state.currentLocationMarker.setMap(null);
+  $('#count').textContent = '현재 위치';
+  $('#results').innerHTML = '<p class="empty-results">브라우저 위치 권한을 확인하는 중입니다.</p>';
+  $('#currentLocationLegend').hidden = true;
+  setStatus('현재 위치를 확인하는 중입니다.');
+  setMapStatus('현재 위치 확인 중');
+
+  navigator.geolocation.getCurrentPosition(position => {
+    if (requestId !== state.locationRequest) {
+      return;
+    }
+
+    const latitude = Number(position.coords.latitude);
+    const longitude = Number(position.coords.longitude);
+    if (!isValidCoordinate(latitude, longitude)) {
+      setStatus('브라우저에서 유효한 위도와 경도를 받지 못했습니다.');
+      setMapStatus('현재 위치를 확인하지 못했습니다.');
+      return;
+    }
+
+    const point = new kakao.maps.LatLng(latitude, longitude);
+    state.map.relayout();
+    state.currentLocationMarker.setPosition(point);
+    state.currentLocationMarker.setMap(state.map);
+    state.map.setLevel(5);
+    state.map.setCenter(point);
+    $('#q').value = '';
+    $('#results').innerHTML = '<p class="empty-results">현재 위치 주변 지도를 보고 있습니다. 업종이나 지역을 선택해 가맹점을 확인하세요.</p>';
+    $('#currentLocationLegend').hidden = false;
+    setStatus('현재 위치로 지도를 이동했습니다. 주변 가맹점은 지역이나 업종을 선택해 확인할 수 있습니다.');
+    setMapStatus('내 위치 주변 지도 · 검색이나 필터로 가맹점을 표시할 수 있습니다.');
+  }, error => {
+    if (requestId !== state.locationRequest) {
+      return;
+    }
+
+    setStatus(locationErrorMessage(error));
+    setMapStatus('현재 위치를 확인하지 못했습니다.');
+    $('#results').innerHTML = '<p class="empty-results">위치 권한을 확인한 뒤 검색창에 “내 위치”를 입력해 다시 시도해 주세요.</p>';
+  }, {
+    enableHighAccuracy: false,
+    timeout: 10000,
+    maximumAge: 60000
+  });
 }
 
 function normalizeBusinessName(value) {
